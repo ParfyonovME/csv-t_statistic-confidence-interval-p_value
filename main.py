@@ -2,13 +2,12 @@ import pandas as pd
 from scipy import stats
 
 
-def calc_p_value(fp, ts='one-sided', df_type='Welch', confidence_level=0.995):
+def calc_p_value(fp, ts='one-sided', df_type='Welch'):
     """
     Calculates the p-value (Welch or Conservative)
     :param fp: file path
     :param ts: 'two-sided' or 'one-sided'
     :param df_type: 'Welch' or 'Conservative'
-    :param confidence_level: confidence level
     :return: formatted p-value string
     """
     if df_type not in ['Welch', 'Conservative']:
@@ -34,10 +33,8 @@ def calc_p_value(fp, ts='one-sided', df_type='Welch', confidence_level=0.995):
     # Degrees of freedom
     if df_type == 'Conservative':
         df_val = min(n1, n2) - 1
-        print(f"CI: {diff} +- {stats.t.ppf(confidence_level, df_val) * se}")
     else:  # Welch
         df_val = ((s1**2/n1 + s2**2/n2)**2) / ((s1**2/n1)**2 / (n1-1) + (s2**2/n2)**2 / (n2-1))
-        print(f"CI: {diff} +- {stats.t.ppf(confidence_level, df_val) * se}")
 
     # p-value
     if ts == 'two-sided':
@@ -45,12 +42,11 @@ def calc_p_value(fp, ts='one-sided', df_type='Welch', confidence_level=0.995):
     else:  # one-sided
         p_value = stats.t.sf(t_stat, df_val)
 
-    return f"{round(p_value, 6)} by {df_type} df calculation"
+    return f"{round(p_value, 4)} by {df_type} df calculation"
 
 
 # Example
 filepath = "Data.csv"
 ts = 'one-sided'
-df_method = 'Welch'
-conf_level = 0.995
-print(f"p-value: {calc_p_value(filepath, ts, df_method, conf_level)}")
+df_method = 'Conservative'
+print(f"p-value: {calc_p_value(filepath, ts, df_method)}")
